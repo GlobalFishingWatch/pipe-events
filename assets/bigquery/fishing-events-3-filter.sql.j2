@@ -94,7 +94,10 @@ fishing_event_point AS (
             main_vessel_flag,
             best_best_vessel_class,
             ST_CENTROID(ST_UNION_AGG(point)) AS centroid,
-            ARRAY_AGG(struct(point as point, S2_CELLIDFROMPOINT(point, s2_level()) as s2_cell)) as geo_info,
+            ARRAY_AGG(
+                STRUCT(point AS point, S2_CELLIDFROMPOINT(point, s2_level()) AS s2_cell)
+                ORDER BY timestamp, ST_ASTEXT(point)
+            ) AS geo_info,
             -- compute centoid of all the lat/lon pairs in the event
             event_start,
             MAX(timestamp) AS event_end,
